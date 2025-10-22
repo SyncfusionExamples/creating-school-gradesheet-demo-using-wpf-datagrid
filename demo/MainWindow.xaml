@@ -1,0 +1,172 @@
+﻿<Window x:Class="DataGridWPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:syncfusion="http://schemas.syncfusion.com/wpf" 
+        xmlns:local="clr-namespace:DataGridWPF"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Window.DataContext>
+        <local:GradeSheetViewModel x:Name="viewModel"/>
+    </Window.DataContext>
+    <Window.Resources>
+        <Style x:Key="ToggleSwitchStyle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="#DDD"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <!-- Track -->
+                            <Border x:Name="Track"
+                  CornerRadius="14"
+                  Background="{TemplateBinding Background}"/>
+
+                            <!-- Knob -->
+                            <Border x:Name="Knob"
+                  Width="24" Height="24"
+                  Background="White"
+                  CornerRadius="12"
+                  Margin="2"
+                  HorizontalAlignment="Left">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.25"/>
+                                </Border.Effect>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#4CAF50"/>
+                                <!-- Move knob right by ~22px -->
+                                <Setter TargetName="Knob" Property="Margin" Value="24,2,2,2"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.6"/>
+                                <Setter TargetName="Knob" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Height="40" Margin="10">
+            <syncfusion:ButtonAdv Name="btnHideColumns" Padding="10" IconHeight="0" IconWidth="0" Label="Hide Columns" Command="{Binding HideColumns}" VerticalAlignment="Center"/>
+            <Popup Name="hideColumnsPopup" IsOpen="{Binding IsOpenForHideColumns}" AllowsTransparency="True" PlacementTarget="{Binding ElementName=btnHideColumns}"
+                   Placement="Right" StaysOpen="False">
+                <Border BorderBrush="Black" BorderThickness="1" Background="White">
+                    <StackPanel Orientation="Vertical">
+                        <syncfusion:CheckListBox ItemsSource="{Binding GridColumns}"
+                                             IsCheckedMemberPath="IsChecked"
+                                             IsSelectAllEnabled="False" BorderBrush="Transparent"
+                                             DisplayMemberPath="DisplayName"/>
+                        <Grid Height="30" Margin="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <syncfusion:ButtonAdv Label="Hide All" IconHeight="0" IconWidth="0" Foreground="#512BD4" Background="Transparent" HorizontalAlignment="Left" Command="{Binding HideAllColumns}" CornerRadius="0"/>
+                            <syncfusion:ButtonAdv Grid.Column="1" IconHeight="0" IconWidth="0" Label="Show All" Foreground="#512BD4" Background="Transparent" HorizontalAlignment="Right" Command="{Binding ShowAllColumns}" CornerRadius="0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!--Filtering-->
+            <syncfusion:ButtonAdv Name="btnFilter" Margin="10,0,0,0" IconHeight="0" IconWidth="0" Label="Filter" Command="{Binding FilterColumns}" VerticalAlignment="Center"/>
+            <Popup IsOpen="{Binding IsOpenForFilterColumns}" PlacementTarget="{Binding ElementName=btnFilter}" Placement="Bottom"
+                   AllowsTransparency="True" Height="60" StaysOpen="False">
+                <Border BorderBrush="Black" BorderThickness="1" Background="White">
+                    <StackPanel Orientation="Horizontal" Margin="0,10,10,10">
+                        <Button Content="x" VerticalAlignment="Center" HorizontalContentAlignment="Center" Command="{Binding ClearFilter}" Background="Transparent" Width="30" Height="30"
+                                BorderBrush="Transparent" FontSize="15" Padding="0,0,5,0"/>
+                        <syncfusion:ComboBoxAdv ItemsSource="{Binding SearchConditions}" Padding="5,0,5,0" Background="Transparent" SelectedItem="{Binding SelectedCondition}"
+                                                Width="100"/>
+                        <syncfusion:ComboBoxAdv ItemsSource="{Binding GridColumnsForFilter}" Padding="5,0,5,0" Background="Transparent" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedColumn}"
+                                                Width="100"/>
+                        <Border BorderThickness="1" BorderBrush="Black" CornerRadius="8"
+                                Height="38" VerticalAlignment="Center" Padding="5,0,0,0">
+                            <Grid Margin="0,0,8,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="🔍" VerticalAlignment="Center" HorizontalAlignment="Center" 
+                                           FontSize="16"/>
+                                <TextBox x:Name="filterText" Grid.Column="1"
+                                         Width="100"
+                                         Text="{Binding FilterText,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                                         VerticalContentAlignment="Center"
+                                         HorizontalContentAlignment="Left"
+                                         BorderBrush="Transparent"
+                                         FontFamily="Roboto-Regular"
+                                         FontSize="16"/>
+                            </Grid>
+                            
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!--Grouping-->
+            <syncfusion:ButtonAdv Name="btnGroup" Margin="10,0,0,0" IconHeight="0" IconWidth="0" Label="Group" Command="{Binding GroupColumns}" VerticalAlignment="Center"/>
+            <Popup IsOpen="{Binding IsOpenForGroupColumns}" PlacementTarget="{Binding ElementName=btnGroup}" Placement="Bottom"
+       AllowsTransparency="True" Height="60" StaysOpen="False">
+                <Border BorderBrush="Black" BorderThickness="1" Background="White">
+                    <StackPanel Orientation="Horizontal" Margin="0,10,10,10">
+                        <Button Content="x" VerticalAlignment="Center" HorizontalAlignment="Left" HorizontalContentAlignment="Center" Command="{Binding ClearGroup}" Background="Transparent" 
+                                Width="30" Height="30"
+                                BorderBrush="Transparent" FontSize="15"/>
+                        <syncfusion:ComboBoxAdv ItemsSource="{Binding GridColumnsForGroup}" Background="Transparent" SelectedItem="{Binding SelectedGroupColumn}" DisplayMemberPath="DisplayName"
+                        Width="100"/>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!--Sorting-->
+            <syncfusion:ButtonAdv Name="btnSort" Margin="10,0,0,0" IconHeight="0" IconWidth="0" Label="Sort" Command="{Binding SortColumns}" VerticalAlignment="Center"/>
+            <Popup IsOpen="{Binding IsOpenForSortColumns}" PlacementTarget="{Binding ElementName=btnSort}" Placement="Bottom"
+                   AllowsTransparency="True" Height="60" StaysOpen="False">
+                <Border BorderBrush="Black" BorderThickness="1" Background="White">
+                    <StackPanel Orientation="Horizontal" Margin="0,10,10,10">
+                        <Button Content="x" VerticalAlignment="Center" HorizontalContentAlignment="Center" Command="{Binding ClearSort}" Background="Transparent" 
+                         Width="30" Height="30"
+                         BorderBrush="Transparent" FontSize="15"/>
+                        <syncfusion:ComboBoxAdv ItemsSource="{Binding GridColumnsForSort}" Background="Transparent" SelectedItem="{Binding SelectedSortColumn}" DisplayMemberPath="DisplayName"
+                 Width="100"/>
+                        <TextBlock Text="DESC" VerticalAlignment="Center"/>
+                        <ToggleButton Style="{StaticResource ToggleSwitchStyle}"
+                             IsChecked="{Binding IsOnState, Mode=TwoWay}"/>
+                        <TextBlock Text="ASC" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </StackPanel>
+
+        <syncfusion:SfDataGrid Grid.Row="1"
+                               x:Name="dataGrid"
+                               ColumnSizer="SizeToHeader"
+                               SortColumnDescriptions="{Binding SortColumnDescriptions}"
+                               GroupColumnDescriptions="{Binding GroupColumnDescriptions}"
+                               AutoGenerateColumnsMode="None"
+                               AutoExpandGroups="True"
+                               Columns="{Binding Columns}"
+                               FrozenColumnCount="1"
+                               AllowTriStateSorting="True"
+                               ItemsSource="{Binding Grades}">
+            <behaviors:Interaction.Behaviors>
+                <local:DataGridBehavior/>
+            </behaviors:Interaction.Behaviors>
+        </syncfusion:SfDataGrid>
+    </Grid>
+</Window>
