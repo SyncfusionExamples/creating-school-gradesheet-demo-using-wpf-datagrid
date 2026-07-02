@@ -558,7 +558,7 @@ namespace DataGridWPF
         // Filtering
         private void ExecuteClearFilter()
         {
-            SelectedCondition = string.Empty;
+            SelectedCondition = null;
             SelectedColumn = null;
             FilterText = string.Empty;
             Application.Current?.Dispatcher.Invoke(() =>
@@ -588,39 +588,32 @@ namespace DataGridWPF
             double res;
             bool checkNumeric = double.TryParse(this.FilterText, out res);
             var item = o as Grade;
-            if (item != null && this.FilterText!.Equals(string.Empty) && !string.IsNullOrEmpty(this.FilterText))
+            if (item != null && SelectedColumn != null)
             {
-                return true;
-            }
-            else
-            {
-                if (item != null && SelectedColumn != null)
+                if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns") && !this.SelectedCondition!.Equals("Contains"))
                 {
-                    if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns") && !this.SelectedCondition!.Equals("Contains"))
+                    bool result = this.MakeNumericFilter(item, this.SelectedColumn.Name, this.SelectedCondition);
+                    return result;
+                }
+                else if (this.SelectedColumn.Name!.Equals("All Columns"))
+                {
+                    if (item.ID!.ToString().ToLower().Contains(this.FilterText!.ToLower()) ||
+                        item.StudentName!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.SubjectName!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.AssignmentScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.QuizScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.ExamScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.ProjectScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
+                        item.Comments!.ToString().ToLower().Contains(this.FilterText.ToLower()))
                     {
-                        bool result = this.MakeNumericFilter(item, this.SelectedColumn.Name, this.SelectedCondition);
-                        return result;
+                        return true;
                     }
-                    else if (this.SelectedColumn.Name!.Equals("All Columns"))
-                    {
-                        if (item.ID!.ToString().ToLower().Contains(this.FilterText!.ToLower()) ||
-                            item.StudentName!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.SubjectName!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.AssignmentScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.QuizScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.ExamScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.ProjectScore!.ToString().ToLower().Contains(this.FilterText.ToLower()) ||
-                            item.Comments!.ToString().ToLower().Contains(this.FilterText.ToLower()))
-                        {
-                            return true;
-                        }
-                        return false;
-                    }
-                    else
-                    {
-                        bool result = this.MakeStringFilter(item, this.SelectedColumn.Name, this.SelectedCondition!);
-                        return result;
-                    }
+                    return false;
+                }
+                else
+                {
+                    bool result = this.MakeStringFilter(item, this.SelectedColumn.Name, this.SelectedCondition!);
+                    return result;
                 }
             }
             return false;

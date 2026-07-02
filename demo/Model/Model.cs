@@ -130,7 +130,7 @@ namespace DataGridWPF
 
         public double CalculateFinalGrade()
         {
-            // Example calculation - adjust based on actual needs and weightage
+            // Simple example calculation. Real-world grading systems often use weighted score calculations based on academic requirements.
             return (AssignmentScore + QuizScore + ExamScore + ProjectScore) / 4;
         }
     }
