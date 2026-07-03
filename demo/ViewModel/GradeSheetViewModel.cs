@@ -147,7 +147,7 @@ namespace DataGridWPF
             {
                 this._filterText = value;
                 this.OnFilterTextChanged();
-                this.OnPropertyChanged("FilterText");
+                this.OnPropertyChanged(nameof(FilterText));
             }
         }
         public bool IsOpenForHideColumns
@@ -529,7 +529,6 @@ namespace DataGridWPF
             foreach (var item in GridColumns)
             {
                 item.IsChecked = true;
-                //item.OnPropertyChanged("IsChecked");
             }
 
             IsOpenForHideColumns = false;
@@ -546,7 +545,6 @@ namespace DataGridWPF
             foreach (var item in GridColumns)
             {
                 item.IsChecked = false;
-                //item.OnPropertyChanged("IsChecked");
             }
 
             IsOpenForHideColumns = false;
