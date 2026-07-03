@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 
 namespace DataGridWPF
 {
@@ -132,33 +127,6 @@ namespace DataGridWPF
         {
             // Simple example calculation. Real-world grading systems often use weighted score calculations based on academic requirements.
             return (AssignmentScore + QuizScore + ExamScore + ProjectScore) / 4;
-        }
-    }
-    public class GridColumn : INotifyPropertyChanged
-    {
-        private bool isChecked;
-        public bool IsChecked
-        {
-            get
-            {
-                return isChecked;
-            }
-            set
-            {
-                isChecked = value;
-                OnPropertyChanged(nameof(IsChecked));
-            }
-        }
-        public string Name { get; set; }
-
-        public string DisplayName { get; set; }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        internal void OnPropertyChanged(string propertyName)
-        {
-            if (PropertyChanged != null)
-                PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
