@@ -587,7 +587,7 @@ namespace DataGridWPF
             var item = o as Grade;
             if (item != null && SelectedColumn != null)
             {
-                if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns"))
+                if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns") && !this.SelectedCondition!.Equals("Contains"))
                 {
                     bool result = this.MakeNumericFilter(item, this.SelectedColumn.Name, this.SelectedCondition);
                     return result;
