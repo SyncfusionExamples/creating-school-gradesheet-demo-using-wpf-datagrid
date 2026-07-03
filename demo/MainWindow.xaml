@@ -7,7 +7,8 @@
         xmlns:syncfusion="http://schemas.syncfusion.com/wpf" 
         xmlns:local="clr-namespace:DataGridWPF"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        x:Name="RootWindow"
+        Title="School Gradesheet" Height="450" Width="800">
     <Window.DataContext>
         <local:GradeSheetViewModel x:Name="viewModel"/>
     </Window.DataContext>
@@ -62,7 +63,7 @@
 
         <StackPanel Orientation="Horizontal" Height="40" Margin="10">
             <syncfusion:ButtonAdv Name="btnHideColumns" Padding="10" IconHeight="0" IconWidth="0" Label="Hide Columns" Command="{Binding HideColumns}" VerticalAlignment="Center"/>
-            <Popup Name="hideColumnsPopup" IsOpen="{Binding IsOpenForHideColumns}" AllowsTransparency="True" PlacementTarget="{Binding ElementName=btnHideColumns}"
+            <Popup IsOpen="{Binding IsOpenForHideColumns}" AllowsTransparency="True" PlacementTarget="{Binding ElementName=btnHideColumns}"
                    Placement="Right" StaysOpen="False">
                 <Border BorderBrush="Black" BorderThickness="1" Background="White">
                     <StackPanel Orientation="Vertical">
@@ -112,7 +113,6 @@
                                          FontFamily="Roboto-Regular"
                                          FontSize="16"/>
                             </Grid>
-                            
                         </Border>
                     </StackPanel>
                 </Border>

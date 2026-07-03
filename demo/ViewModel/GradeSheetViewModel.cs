@@ -1,41 +1,33 @@
 ﻿using Syncfusion.Data.Extensions;
 using Syncfusion.UI.Xaml.Grid;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace DataGridWPF
 {
     public class GradeSheetViewModel : INotifyPropertyChanged
     {
-        // IsOpen property for open/close popup
-        private bool isOpenForHideColumns;
-        private bool isOpenForFilterColumns;
-        private bool isOpenForGroupColumns;
-        private bool isOpenForSortColumns;
-        private bool isOpenForSearch;
-        private bool isOnState;
+        private bool _isOpenForHideColumns;
+        private bool _isOpenForFilterColumns;
+        private bool _isOpenForGroupColumns;
+        private bool _isOpenForSortColumns;
+        private bool _isOpenForSearch;
+        private bool _isOnState;
 
-        // Columns and Data manipulation property definition
-        private Columns columns;
-        private GroupColumnDescriptions groupColumns;
-        private SortColumnDescriptions sortColumns;
-        private string? filtertext = string.Empty;
-        private GridColumn? selectedcolumn;
-        private GridColumn? selectedgroupColumn;
-        private GridColumn? selectedsortcolumn;
-        private string? selectedcondition = "Contains";
-        private ObservableCollection<Grade> grades;
+        private Columns _columns;
+        private GroupColumnDescriptions _groupColumns;
+        private SortColumnDescriptions _sortColumns;
+        private string? _filterText = string.Empty;
+        private GridColumnInfo? _selectedColumn;
+        private GridColumnInfo? _selectedGroupColumn;
+        private GridColumnInfo? _selectedSortColumn;
+        private string? _selectedCondition = "Contains";
+        private ObservableCollection<Grade> _grades;
 
-        internal FilterChanged? Filtertextchanged;
+        internal FilterChanged? filterTextChanged;
         internal bool IsLoaded;
 
         /// <summary>
@@ -47,18 +39,18 @@ namespace DataGridWPF
         {
             get
             {
-                return grades;
+                return _grades;
             }
             set
             {
-                grades = value;
+                _grades = value;
                 OnPropertyChanged(nameof(Grades));
             }
         }
-        public List<GridColumn> GridColumns { get; set; }
-        public List<GridColumn> GridColumnsForGroup { get; set; }
-        public List<GridColumn> GridColumnsForFilter { get; set; }
-        public List<GridColumn> GridColumnsForSort { get; set; }
+        public List<GridColumnInfo> GridColumns { get; set; }
+        public List<GridColumnInfo> GridColumnsForGroup { get; set; }
+        public List<GridColumnInfo> GridColumnsForFilter { get; set; }
+        public List<GridColumnInfo> GridColumnsForSort { get; set; }
 
         // Commands for open popupto handle columns and data manipulation.
         public ICommand HideColumns { get; set; }
@@ -80,56 +72,61 @@ namespace DataGridWPF
         {
             get
             {
-                return selectedcondition;
+                return _selectedCondition;
             }
             set
             {
-                selectedcondition = value;
+                _selectedCondition = value;
                 OnPropertyChanged(nameof(SelectedCondition));
             }
         }
 
-        public GridColumn? SelectedColumn
+        public GridColumnInfo? SelectedColumn
         {
             get
             {
-                return selectedcolumn;
+                return _selectedColumn;
             }
             set
             {
-                selectedcolumn = value;
+                if (_selectedColumn == value)
+                    return;
+                _selectedColumn = value;
                 OnPropertyChanged(nameof(SelectedColumn));
             }
         }
 
-        public GridColumn? SelectedGroupColumn
+        public GridColumnInfo? SelectedGroupColumn
         {
             get
             {
-                return selectedgroupColumn;
+                return _selectedGroupColumn;
             }
             set
             {
+                if (_selectedGroupColumn == value)
+                    return;
+
                 if (IsLoaded)
                 {
-                    selectedgroupColumn = value;
+                    _selectedGroupColumn = value;
                     this.ExecuteAddGrouping();
                 }
                 OnPropertyChanged(nameof(SelectedGroupColumn));
             }
         }
 
-        public GridColumn? SelectedSortColumn
+        public GridColumnInfo? SelectedSortColumn
         {
             get
             {
-                return selectedsortcolumn;
+                return _selectedSortColumn;
             }
             set
             {
                 if (IsLoaded)
                 {
-                    selectedsortcolumn = value;
+                    _selectedSortColumn = value;
                     ExecuteAddSorting();
                 }
                 OnPropertyChanged(nameof(SelectedSortColumn));
@@ -143,12 +140,12 @@ namespace DataGridWPF
         {
             get
             {
-                return this.filtertext;
+                return this._filterText;
             }
 
             set
             {
-                this.filtertext = value;
+                this._filterText = value;
                 this.OnFilterTextChanged();
                 this.OnPropertyChanged("FilterText");
             }
@@ -157,11 +154,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOpenForHideColumns;
+                return _isOpenForHideColumns;
             }
             set
             {
-                isOpenForHideColumns = value;
+                _isOpenForHideColumns = value;
                 OnPropertyChanged(nameof(IsOpenForHideColumns));
             }
         }
@@ -170,11 +167,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOpenForFilterColumns;
+                return _isOpenForFilterColumns;
             }
             set
             {
-                isOpenForFilterColumns = value;
+                _isOpenForFilterColumns = value;
                 OnPropertyChanged(nameof(IsOpenForFilterColumns));
             }
         }
@@ -183,11 +180,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOpenForGroupColumns;
+                return _isOpenForGroupColumns;
             }
             set
             {
-                isOpenForGroupColumns = value;
+                _isOpenForGroupColumns = value;
                 OnPropertyChanged(nameof(IsOpenForGroupColumns));
             }
 
@@ -197,11 +194,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOpenForSortColumns;
+                return _isOpenForSortColumns;
             }
             set
             {
-                isOpenForSortColumns = value;
+                _isOpenForSortColumns = value;
                 OnPropertyChanged(nameof(IsOpenForSortColumns));
             }
         }
@@ -210,11 +207,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOpenForSearch;
+                return _isOpenForSearch;
             }
             set
             {
-                isOpenForSearch = value;
+                _isOpenForSearch = value;
                 OnPropertyChanged(nameof(IsOpenForSearch));
             }
         }
@@ -223,11 +220,11 @@ namespace DataGridWPF
         {
             get
             {
-                return isOnState;
+                return _isOnState;
             }
             set
             {
-                isOnState = value;
+                _isOnState = value;
                 ExecuteAddSorting();
                 OnPropertyChanged(nameof(IsOnState));
             }
@@ -236,11 +233,11 @@ namespace DataGridWPF
         {
             get
             {
-                return columns;
+                return _columns;
             }
             set
             {
-                columns = value;
+                _columns = value;
                 OnPropertyChanged(nameof(Columns));
             }
         }
@@ -249,11 +246,11 @@ namespace DataGridWPF
         {
             get
             {
-                return groupColumns;
+                return _groupColumns;
             }
             set
             {
-                groupColumns = value;
+                _groupColumns = value;
                 OnPropertyChanged(nameof(GroupColumnDescription));
             }
         }
@@ -262,11 +259,14 @@ namespace DataGridWPF
         {
             get
             {
-                return sortColumns;
+                return _sortColumns;
             }
             set
             {
-                sortColumns = value;
+                if (_sortColumns == value)
+                    return;
+
+                _sortColumns = value;
                 OnPropertyChanged(nameof(SortColumnDescriptions));
             }
         }
@@ -328,14 +328,14 @@ namespace DataGridWPF
         {
             var type = typeof(Grade);
             var properties = type.GetProperties();
-            GridColumns = new List<GridColumn>();
-            GridColumnsForFilter = new List<GridColumn>();
-            GridColumnsForGroup = new List<GridColumn>();
-            GridColumnsForSort = new List<GridColumn>();
-            GridColumnsForFilter.Add(new GridColumn() { Name = "All Columns", DisplayName = "All Columns" });
-            columns.ForEach(o =>
+            GridColumns = new List<GridColumnInfo>();
+            GridColumnsForFilter = new List<GridColumnInfo>();
+            GridColumnsForGroup = new List<GridColumnInfo>();
+            GridColumnsForSort = new List<GridColumnInfo>();
+            GridColumnsForFilter.Add(new GridColumnInfo() { Name = "All Columns", DisplayName = "All Columns" });
+            _columns.ForEach(o =>
             {
-                var column = new GridColumn() { Name = o.MappingName, DisplayName = o.HeaderText };
+                var column = new GridColumnInfo() { Name = o.MappingName, DisplayName = o.HeaderText };
                 GridColumns.Add(column);
                 column.PropertyChanged += OnIsCheckedChanged;
             });
@@ -344,6 +344,7 @@ namespace DataGridWPF
             GridColumnsForSort.AddRange(GridColumns);
             GridColumns.RemoveAt(0);
             GridColumnsForFilter.Remove(GridColumnsForFilter.FirstOrDefault(o => o.Name == "StudentID"));
+            GridColumnsForFilter.Remove(GridColumnsForFilter.FirstOrDefault(o => o.Name == "Grade"));
             SelectedColumn = GridColumnsForFilter.FirstOrDefault();
             SelectedGroupColumn = GridColumnsForGroup.FirstOrDefault();
             SelectedSortColumn = GridColumnsForSort.FirstOrDefault();
@@ -363,75 +364,75 @@ namespace DataGridWPF
         {
             if (e.PropertyName == "IsChecked")
             {
-                var column = sender as GridColumn;
-                columns.First(o => o.MappingName == column.Name).IsHidden = column.IsChecked;
+                var column = sender as GridColumnInfo;
+                _columns.First(o => o.MappingName == column.Name).IsHidden = column.IsChecked;
             }
         }
 
         private void InitializeColumns()
         {
-            columns = new Columns();
+            _columns = new Columns();
             var studentNameIdUnboundColumn = new GridUnBoundColumn
             {
                 MappingName = "StudentID",
                 HeaderText = "Student ID"
             };
-            columns.Add(studentNameIdUnboundColumn);
+            _columns.Add(studentNameIdUnboundColumn);
             var studentIdColumn = new GridTextColumn
             {
                 
                 MappingName = "ID",
                 HeaderText = "ID"
             };
-            columns.Add(studentIdColumn);
+            _columns.Add(studentIdColumn);
             var studentNameColumn = new GridTextColumn
             {
                 MappingName = "StudentName",
                 HeaderText = "Student Name"
             };
-            columns.Add(studentNameColumn);
+            _columns.Add(studentNameColumn);
             var courseNameColumn = new GridTextColumn
             {
                 MappingName = "SubjectName",
                 HeaderText = "Course Name"
             };
-            columns.Add(courseNameColumn);
+            _columns.Add(courseNameColumn);
             var assignmentScoreColumn = new GridNumericColumn
             {
                 MappingName = "AssignmentScore",
                 HeaderText = "Assignment Score"
             };
-            columns.Add(assignmentScoreColumn);
+            _columns.Add(assignmentScoreColumn);
             var quizScoreColumn = new GridNumericColumn
             {
                 MappingName = "QuizScore",
                 HeaderText = "Quiz Score"
             };
-            columns.Add(quizScoreColumn);
+            _columns.Add(quizScoreColumn);
             var examScoreColumn = new GridNumericColumn
             {
                 MappingName = "ExamScore",
                 HeaderText = "Exam Score"
             };
-            columns.Add(examScoreColumn);
+            _columns.Add(examScoreColumn);
             var projectScoreColumn = new GridNumericColumn
             {
                 MappingName = "ProjectScore",
                 HeaderText = "Project Score"
             };
-            columns.Add(projectScoreColumn);
+            _columns.Add(projectScoreColumn);
             var gradeColumn = new GridUnBoundColumn
             {
                 MappingName = "Grade",
                 HeaderText = "Grade"
             };
-            columns.Add(gradeColumn);
+            _columns.Add(gradeColumn);
             var commentsColumn = new GridTextColumn
             {
                 MappingName = "Comments",
                 HeaderText = "Comments"
             };
-            columns.Add(commentsColumn);
+            _columns.Add(commentsColumn);
         }
 
         private void InitializeCommands()
@@ -455,8 +456,6 @@ namespace DataGridWPF
         }
         private void ExecuteClearSorts()
         {
-            if (SortColumnDescriptions == null)
-                return;
             SortColumnDescriptions.Clear();
 
             SelectedSortColumn = null;
@@ -467,7 +466,7 @@ namespace DataGridWPF
             });
         }
 
-        private async void ExecuteAddSorting()
+        private void ExecuteAddSorting()
         {
             if (SelectedSortColumn != null)
             {
@@ -479,7 +478,6 @@ namespace DataGridWPF
                 SortColumnDescriptions = tempCollection;
             }
 
-            await Task.Delay(200);
             IsOpenForSortColumns = false;
         }
 
@@ -502,7 +500,7 @@ namespace DataGridWPF
             });
         }
 
-        private async void ExecuteAddGrouping()
+        private void ExecuteAddGrouping()
         {
             if (SelectedGroupColumn != null)
             {
@@ -511,7 +509,6 @@ namespace DataGridWPF
                 GroupColumnDescriptions.Add(groupColumnDescription);
             }
 
-            await Task.Delay(200);
             IsOpenForGroupColumns = false;
         }
 
@@ -523,7 +520,7 @@ namespace DataGridWPF
 
         private void ExecuteHideAllColumns()
         {
-            foreach (var item in columns)
+            foreach (var item in _columns)
             {
                 if (item.MappingName == "StudentID")
                     continue;
@@ -532,7 +529,7 @@ namespace DataGridWPF
             foreach (var item in GridColumns)
             {
                 item.IsChecked = true;
-                item.OnPropertyChanged("IsChecked");
+                //item.OnPropertyChanged("IsChecked");
             }
 
             IsOpenForHideColumns = false;
@@ -540,7 +537,7 @@ namespace DataGridWPF
 
         private void ExecuteShowAllColumns()
         {
-            foreach (var item in columns)
+            foreach (var item in _columns)
             {
                 if (item.MappingName == "StudentID")
                     continue;
@@ -549,7 +546,7 @@ namespace DataGridWPF
             foreach (var item in GridColumns)
             {
                 item.IsChecked = false;
-                item.OnPropertyChanged("IsChecked");
+                //item.OnPropertyChanged("IsChecked");
             }
 
             IsOpenForHideColumns = false;
@@ -576,7 +573,7 @@ namespace DataGridWPF
         }
 
         /// <summary>
-        /// used to decide generate records or not
+        /// Returns true if the record should be visible in the filtered view.
         /// </summary>
         /// <param name="o">object type parameter</param>
         /// <returns>true or false value</returns>
@@ -590,7 +587,7 @@ namespace DataGridWPF
             var item = o as Grade;
             if (item != null && SelectedColumn != null)
             {
-                if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns") && !this.SelectedCondition!.Equals("Contains"))
+                if (checkNumeric && !this.SelectedColumn.Name!.Equals("All Columns"))
                 {
                     bool result = this.MakeNumericFilter(item, this.SelectedColumn.Name, this.SelectedCondition);
                     return result;
@@ -621,106 +618,50 @@ namespace DataGridWPF
 
         private void OnFilterTextChanged()
         {
-            if (this.Filtertextchanged != null)
+            if (this.filterTextChanged != null)
             {
-                this.Filtertextchanged();
+                this.filterTextChanged();
             }
         }
 
         private bool MakeStringFilter(Grade o, string option, string condition)
         {
-            var value = o.GetType().GetProperty(option);
-            var exactValue = value!.GetValue(o, null);
-            exactValue = exactValue!.ToString()!.ToLower();
-            string text = this.FilterText!.ToLower();
-            var methods = typeof(string).GetMethods();
-
-            if (methods.Count() != 0)
+            string exact = option switch
             {
-                if (condition == "Contains")
-                {
-                    var methodInfo = methods.FirstOrDefault(method => method.Name == condition);
-                    bool result1 = (bool)methodInfo!.Invoke(exactValue!, new object[] { text })!;
-                    return result1;
-                }
-                else if (exactValue.ToString() == text.ToString())
-                {
-                    bool result1 = string.Equals(exactValue.ToString(), text.ToString());
-                    if (condition == "Equals")
-                    {
-                        return result1;
-                    }
-                    else if (condition == "Does Not Equal")
-                    {
-                        return false;
-                    }
-                }
-                else if (condition == "Does Not Equal")
-                {
-                    return true;
-                }
-
-                return false;
-            }
-            else
+                nameof(Grade.StudentName) => o.StudentName,
+                nameof(Grade.SubjectName) => o.SubjectName,
+                nameof(Grade.Comments) => o.Comments,
+                _ => string.Empty
+            };
+            string text = this.FilterText?.Trim() ?? string.Empty;
+            return condition switch
             {
-                return false;
-            }
+                "Contains" => exact.Contains(text, StringComparison.OrdinalIgnoreCase),
+                "Equals" => string.Equals(exact, text, StringComparison.OrdinalIgnoreCase),
+                "Does Not Equal" => !string.Equals(exact, text, StringComparison.OrdinalIgnoreCase),
+                _ => false
+            };
         }
 
-        /// <summary>
-        /// Used decide to make the numeric filter
-        /// </summary>
-        /// <param name="o">o</param>
-        /// <param name="option">option</param>
-        /// <param name="condition">condition</param>
-        /// <returns>true or false value</returns>
         private bool MakeNumericFilter(Grade o, string option, string condition)
         {
-            var value = o.GetType().GetProperty(option);
-            var exactValue = value!.GetValue(o, null);
-            double res;
-            bool checkNumeric = double.TryParse(exactValue!.ToString(), out res);
-            if (checkNumeric)
+            if (!double.TryParse(this.FilterText, NumberStyles.Any, CultureInfo.CurrentCulture, out var target))
+                return false;
+            double value = option switch
             {
-                switch (condition)
-                {
-                    case "Equals":
-                        try
-                        {
-                            if (exactValue.ToString() == this.FilterText)
-                            {
-                                if (Convert.ToDouble(exactValue) == Convert.ToDouble(this.FilterText))
-                                {
-                                    return true;
-                                }
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.WriteLine(e.Message);
-                        }
-
-                        break;
-                    case "Does Not Equal":
-                        try
-                        {
-                            if (Convert.ToDouble(this.FilterText) != Convert.ToDouble(exactValue))
-                            {
-                                return true;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.WriteLine(e.Message);
-                            return true;
-                        }
-
-                        break;
-                }
-            }
-
-            return false;
+                nameof(Grade.AssignmentScore) => o.AssignmentScore,
+                nameof(Grade.QuizScore) => o.QuizScore,
+                nameof(Grade.ExamScore) => o.ExamScore,
+                nameof(Grade.ProjectScore) => o.ProjectScore,
+                _ => double.NaN
+            };
+            return condition switch
+            {
+                "Contains" => value.ToString().Contains(target.ToString()),
+                "Equals" => value.Equals(target),
+                "Does Not Equal" => !value.Equals(target),
+                _ => false
+            };
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
